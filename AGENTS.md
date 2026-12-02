@@ -6,7 +6,7 @@ sunset that ends when their night does. Opening it means something isn't right y
 always happen; the aim is that it happens less.
 
 What a user can do, and the checks for each, are in `dev/features/`. Build, check
-and install with `./build.sh` (see the README).
+and install with `./build.sh` (see `docs/development.md`).
 
 ## Principles
 

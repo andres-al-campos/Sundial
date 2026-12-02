@@ -1,85 +1,49 @@
 # Sundial
 
-A macOS menu bar app that sets your monitor's brightness, contrast and Night Shift, and your Philips Hue lamps, so they move together: with the sun by day, then as a slow artificial sunset that ends at your bedtime, without you touching a slider.
+Simulate a sunset indoors that ends with your day.
+
+[![Release](https://img.shields.io/github/v/release/andres-al-campos/Sundial)](https://github.com/andres-al-campos/Sundial/releases/latest)
+![macOS 14+](https://img.shields.io/badge/macOS-14%2B-lightgrey)
+[![License](https://img.shields.io/github/license/andres-al-campos/Sundial)](LICENSE)
 
 ![Sundial dimming a room's monitor and lamps through the evening, ending in an artificial sunset at bedtime (the room is rendered)](docs/demo.webp)
 
-Sundial drives your monitor's **hardware** brightness and contrast over DDC, not a software dimming overlay — so it's the real backlight changing, the same as the buttons on the monitor itself. Night Shift warmth is driven through macOS's built-in Night Shift.
+Sundial moves your monitor and your Philips Hue lamps together. By day they follow the sun. In the evening they go down through a slow artificial sunset that ends at your bedtime. It lives in the menu bar, and the aim is that you never touch a slider.
 
-## What it does
+## Features
 
-- **Room Light** (the main mode) — reads the room's light with the MacBook's ambient light sensor, the photodiode beside the camera (not the camera). By day you set the brightness you like once and the room's light scales it; contrast follows brightness at a multiple you can drag. From 30 minutes before sunset the clock takes over, since after dark the sensor reads 0 to 2 lux whatever the room looks like: the screen fades to your night minimum by bedtime, fast at first and slower later. A drag in the evening restarts the fade from what you chose, and is kept through sleep and restarts. Night Shift warms from before sunset to full at bedtime, then turns off before sunrise. No presets needed.
-- **Lamps** — pair a Hue bridge and each bulb gets a day of color keys, each a brightness and a color or white temperature, at a time or tied to sunrise, sunset or bedtime. The Lights window draws them as a band per bulb; Sundial fades the bulbs between keys. A drag in the popup holds a bulb until you return it to the schedule, or until the next sunrise.
-- **Schedule** — instead of Room Light, presets like _Morning_, _Day_, _Evening_ and _Night_, each a brightness, contrast and Night Shift strength at a time of day. Sundial applies the one whose time most recently passed, fading to it over a minute.
-- **Live control** — drag a slider in the menu bar and the monitor or bulb follows as you drag.
-- **Undo** — in the window, Cmd-Z undoes changes to presets and color keys; Shift-Cmd-Z, Cmd-Y or Control-Y redo.
-- **Wake handling** — re-applies the right settings when your Mac wakes, so the screen is right the moment you return.
-- **Launch at login** — optional; lives quietly in the menu bar, with a Dock icon only while its window is open. Pinned to the Dock, a click opens the window.
+- **Room Light** sets your monitor from the light in the room, read by your MacBook's light sensor (not its camera). Set the brightness you like once, and a brighter room gets a brighter screen. Contrast moves with it.
+- **The sunset** starts before the real one. Brightness and contrast fade down to your night level by bedtime, fast at first and slower later, while Night Shift warms the screen. You pick the bedtime. Sundial works out sunset for your city without asking for your location.
+- **Lamps** gives each bulb its own day, drawn as a band of color. Click the band to add a color and brightness at a set time, or tie it to sunrise, sunset or bedtime so it shifts with the seasons. Sundial fades between them continuously, so the bulbs never jump. **Play the day** runs the whole day on your bulbs, sped up.
+- **Your changes hold.** Drag the screen's brightness in the evening and the fade carries on from there. Change a lamp and it stays until you return it to its schedule, or until sunrise. Pause hands the lamps back to the Hue app.
+- **Schedule** is for picking fixed settings instead of following the room: a brightness, contrast and warmth for each time of day.
+- **It picks up where it should be.** When your Mac wakes, the screen and lamps go to what they should be at that hour.
 
-Everything lives under `~/Library/Application Support/Sundial/`: settings, presets and color keys in `config.json`, and two logs, kept for tuning Room Light against what you actually chose: `room-log.csv` (the room's light, what the screen and bulbs were set to, and each drag, once a minute) and `lights-log.jsonl` (each change to the color keys). The bridge's key is in the Keychain.
+Sundial changes the monitor's own backlight, as its buttons would, so nothing is drawn over your screen. The lamps need only your home network, not the internet.
 
-## Requirements
+## Compatibility
 
-- macOS 14 (Sonoma) or later
-- A Mac with Apple silicon
-- A monitor that supports DDC/CI (most external displays do)
-- Optional: a Philips Hue bridge on the same network, for the lamps
-- For building: [`xcodegen`](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) and Xcode
+I've only tested Sundial on one monitor and one kind of bulb.
 
-## Monitor compatibility
+- **Mac:** Apple silicon, macOS 14 or later.
+- **Monitor:** tested on a Gigabyte M27Q. Sundial controls it through DDC/CI, a standard most external monitors support, so others should work. Built-in screens and most Apple displays don't support it. If yours doesn't respond, [try these first](docs/monitors.md).
+- **Room Light:** needs a MacBook with its lid open, for the light sensor. Without one, the screen doesn't follow the room, but the sunset still runs.
+- **Lamps:** tested with Philips Hue Smart 75W A19 LED bulbs on a Philips Hue Bridge. Other Hue color bulbs should work, since the bridge takes the same commands for them. Lamps that aren't on a Hue bridge won't.
 
-I've only tested Sundial on my own monitor — a Gigabyte M27Q. It controls brightness and contrast over DDC/CI (a VESA standard), so it should work on most external monitors that support DDC, but I can't promise it works on yours.
+If something works that isn't listed here, a note or PR is welcome.
 
-If it doesn't, the usual suspects are: DDC/CI is switched off in the monitor's on-screen menu (often the default), the monitor doesn't properly honor the standard brightness/contrast controls, or an adapter or dock in between doesn't pass DDC through. The Mac's own HDMI port works: Sundial talks to its converter chip the way [m1ddc](https://github.com/waydabber/m1ddc) does. Built-in laptop and most Apple displays don't use DDC at all.
+## Getting Started
 
-To keep this from being a mystery, Sundial does nothing until it has found your monitor: on first launch it fills in the connected monitor's name, you hit **Connect Monitor**, and the rest unlocks only if a monitor by that name is there. If it works on a monitor not listed here, a note or PR is welcome.
+1. Download the DMG from the [latest release](https://github.com/andres-al-campos/Sundial/releases/latest) and drag Sundial into Applications.
+2. Open it. If macOS blocks it, go to System Settings → Privacy & Security and click **Open Anyway**.
+3. Click the sun in the menu bar, then **Connect Monitor**, and drag Brightness to a level you like.
 
-## Build & install
+## Optional Setup
 
-```bash
-./build.sh          # build, install to /Applications, and relaunch
-```
+- **Lamps:** open Settings → Lamps, click **Pair Hue Bridge**, and press the button on the bridge.
+- **Bedtime:** set it in the Night Shift row. It starts at midnight.
+- **City:** pick yours in Settings, so sunset is right. Until then Sundial goes by your time zone.
 
-`build.sh` regenerates the Xcode project from `project.yml`, builds a Release `.app`, copies it to `/Applications`, and relaunches it. To install somewhere else, copy `build.local.env.example` to `build.local.env` and set `INSTALL_DIR`. Other options:
+## License
 
-```bash
-./build.sh -n       # build only, stage into ./build/Sundial.app (no install)
-./build.sh check    # the checks in tests/: types, tests and lints (no build, no window)
-./build.sh drive    # every feature check in tests/drive/, off-screen; add a name for one
-./build.sh -v       # verbose xcodebuild output
-./build.sh --help   # usage
-```
-
-> Install via `./build.sh` (not by running a Debug build from Xcode) so launch-at-login binds the app in `/Applications` rather than a transient DerivedData path.
-
-Prefer not to build it yourself? Grab the latest DMG from the [Releases](https://github.com/andres-al-campos/Sundial/releases) page, open it, and drag Sundial into Applications.
-
-## First run
-
-1. Click the sun icon in the menu bar — Sundial opens to a **setup screen**.
-2. Check the **monitor name**, filled in from the connected monitor (any part of the name matches).
-3. Hit **Connect Monitor**. If a monitor by that name is connected, the popup opens on Room Light; otherwise the error tells you what to check (see [Monitor compatibility](#monitor-compatibility)).
-4. Sundial starts in Room Light. Drag Brightness once in daylight to the level you like and it takes over from there. To set up lamps, open the popup's Lights tab and pair the bridge; macOS asks for local network access and, after each new build, for the Keychain. You can change the monitor's name later in Open Sundial → Settings.
-
-## How it works
-
-| Setting     | Driven by                                                        |
-| ----------- | --------------------------------------------------------------- |
-| Brightness  | DDC VCP `0x10` (real backlight)                                 |
-| Contrast    | DDC VCP `0x12`                                                  |
-| Night Shift | macOS Night Shift (CoreBrightness)                              |
-| Lamps       | Philips Hue bridge, over the local network                      |
-
-In Room Light, brightness before sunset is your level times the square root of the room's light against 100 lux, and contrast is a multiple of brightness. After the handover it fades toward your night minimum, with what's left halving every 60 minutes, scaled to arrive at bedtime. The monitor moves at most 5 points a second, so changes are gradual. On a schedule, the active preset holds until the next, fading over a minute. On wake, Sundial forces a full re-apply.
-
-## Releasing
-
-To cut a release, bump `MARKETING_VERSION` in `project.yml`, commit, push, then run:
-
-```bash
-./release.sh
-```
-
-It reads the version from `project.yml`, refuses to run on a dirty or unpushed tree, builds a fresh `.app`, packages it in a DMG, tags `v<version>`, and publishes a GitHub release with the DMG attached and auto-generated notes.
-
-`./release.sh --dry-run` builds and packages the DMG into `build/` and stops there, to check it before a release.
+[AGPL-3.0](LICENSE). To build Sundial yourself, see [development](docs/development.md).
