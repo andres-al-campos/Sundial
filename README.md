@@ -1,14 +1,12 @@
 # Sundial
 
-Simulate a sunset indoors that ends with your day.
-
 [![Release](https://img.shields.io/github/v/release/andres-al-campos/Sundial?color=007ec6)](https://github.com/andres-al-campos/Sundial/releases/latest)
 ![macOS 14+](https://img.shields.io/badge/macOS-14%2B-5E5CE6?logo=apple&logoColor=white)
 [![License](https://img.shields.io/github/license/andres-al-campos/Sundial?color=2a8f3a)](LICENSE)
 
 ![Sundial dimming a room's monitor and lamps through the evening, ending in an artificial sunset at bedtime (the room is rendered)](docs/demo.webp)
 
-Sundial is a Mac menu bar app that moves your monitor and your Philips Hue lamps together. By day the screen follows the light in the room. In the evening the screen and the lamps go down through a slow artificial sunset that ends at your bedtime.
+A menu bar app that controls your monitor's brightness and your Philips Hue bulbs' colors in sync, so you never have to touch a slider. During the day the screen follows the room's light through the Mac's light sensor; at night, it simulates a sunset that ends at your bedtime.
 
 ## Why Sundial
 
