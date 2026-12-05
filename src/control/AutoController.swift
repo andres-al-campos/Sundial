@@ -237,7 +237,7 @@ final class AutoController {
         if evening {
             if slide == nil {
                 let seen = lastLit.flatMap { now.timeIntervalSince($0.at) < Self.handoverWindow ? $0.brightness : nil }
-                let b = seen ?? RoomLight.brightness(level: state.dayLevel, lux: RoomLight.duskLux)
+                let b = RoomLight.eveningStart(roomBrightness: seen ?? RoomLight.brightness(level: state.dayLevel, lux: RoomLight.duskLux))
                 slide = Slide(minute: schedule.from, at: now, evening: true, brightness: b, contrast: RoomLight.contrast(brightness: b, scale: state.autoContrastScale))
             }
             let s = slide!

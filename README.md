@@ -26,7 +26,7 @@ A menu bar app that controls your monitor's brightness and your Philips Hue bulb
 
 ### The sunset
 
-- **Screen.** The sunset starts 30 minutes before the real one. Brightness and contrast fade to your night level by bedtime, with what's left halving every 60 minutes.
+- **Screen.** The sunset starts 30 minutes before the real one. Brightness and contrast fade to your night level by bedtime, quickly while the daylight goes and slowly after.
 - **Night Shift.** Night Shift starts warming 30 minutes before sunset, reaches full at bedtime, and turns off 46 minutes before sunrise.
 - **Bedtime.** Set it in the Night Shift row. A time past midnight counts as the same night.
 - **Your city.** Pick a city or click a map, and Sundial works out sunrise and sunset there without asking for your location. Until you pick, it goes by your time zone. If you travel, it follows the Mac's new time zone.

@@ -1,6 +1,6 @@
 # Room Light
 
-Updated 2026-11-25 13:43, at 1.2.0.
+Updated 2026-12-05 17:52, at 1.2.0.
 
 Sundial reads the room's light with the MacBook's ambient light sensor and
 sets the monitor from it before sunset and from the clock after. It's the main mode and needs no
@@ -41,7 +41,8 @@ presets; Schedule (the presets) is the other. The code calls it Auto
 - **After sunset, the clock dims to bedtime.** From where Night Shift starts
   warming (30 minutes before sunset, where the lamps start on Twilight), lux
   stops counting: brightness and contrast fade from what the room gave at that
-  moment, halving what's left every 60 minutes (fast after sunset, slow later), to the night pair (brightness 1, contrast 3 to start) by
+  moment, no higher than 33, along your fitted evening (a step shaped like the
+  sun going, centered on sunset, then a slow fade for the room after dark), to the night pair (brightness 1, contrast 3 to start) by
   bedtime, and stay there until Night Shift turns off. If Sundial didn't see
   the handover, it starts from your level at 38 lux, the median there over the
   first week. Contrast at night is its own number, not a multiple, so brightness
@@ -283,10 +284,14 @@ real reply from the M27Q.
   relaunch forgot the hold. A best fit on the post-sunset holds, to use "for now before coming back
   to it"; the twilight hour either side of sunset, where both the monitor and the lamps run bright
   for the room, is still open. Applies *Just right for the room*.
-- 2026-11-25 13:43, 1.2.0. The fade halves every 60 minutes instead of 2.5 hours, and contrast starts at the golden ratio × brightness
-  instead of π. Evenings Nov 10 to 16, with holds kept across relaunches, had about 5 drags a night
-  instead of 15; the median of your drags ran about 2 under the 2.5-hour fade from an hour after sunset.
-  90 minutes, shipped first, still ran 3 to 5 over the median on Nov 17 to 24 (about 4 adjustments a
-  day); pairs of your own successive drags on both weeks fit 60 to 66 minutes, and 60 lies on the median. Contrast felt too strong "between when the sunset starts
+- 2026-12-05 17:52, 1.2.0. Contrast starts at the golden ratio × brightness instead of π. Contrast felt too strong "between when the sunset starts
   and when the sky actually goes fully dark"; the golden ratio was your pick. Applies *Just right for
   the room*.
+- 2026-12-05 17:52, 1.2.0. The evening follows a curve fitted to your drags, not a single fade. Single fades of 150, 90 and
+  60 minutes each left a gap: on Nov 25 to Dec 4, 18 of 20 twilight drags went down, from a start the
+  room set at 46 to 100 on sunny days, and from 30 minutes to 2 hours after sunset the screen sat 1 to
+  3 over you. Your median falls in two parts, "the first one is when the lux is actually going down
+  from the sun and the second is lux going down from the lights indoors": the sensor read dark at a
+  median of +60 minutes. A smooth step for the sun plus a slow fade for the room fits it within 0.6.
+  A start from the sensor on a log rule was tried and missed your drags by more than Auto did (median
+  4.9 against 3.0). Applies *Just right for the room*.

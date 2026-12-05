@@ -99,12 +99,9 @@ enum RoomLight {
     }
 
     /// How far the screen has gone from where the slide started to the night
-    /// pair: 0 to 1. From `since` (minutes after midnight) to bedtime along a fade
-    /// that halves what's left every `eveningHalfLife`, scaled to arrive at
-    /// bedtime, then 1 until Night Shift turns off; outside Night Shift's hours,
-    /// 0. Nine evenings of holds, 2026-11-01 to 09, fell fast after sunset and
-    /// slowly later (15, 10.5, 7, 5, 4 at sunset and each hour after); the
-    /// straight line it replaces sat up to 4 above them for most of the evening.
+    /// pair: 0 to 1. From `since` (minutes after midnight) to bedtime along
+    /// `eveningCurve`, scaled to arrive at bedtime, then 1 until Night Shift turns
+    /// off; outside Night Shift's hours, 0.
     static func eveningFraction(minuteOfDay m: Int, since d: Int, schedule s: WarmSchedule) -> Double {
         let day = 24 * 60
         func night(_ x: Int) -> Int { (x - s.from + 2 * day) % day }
@@ -113,16 +110,30 @@ enum RoomLight {
         if now >= bed { return 1 }
         // A start from before the evening began counts from its start.
         let since = night(d) > now ? 0 : night(d)
-        let left = { (minutes: Int) in pow(2, -Double(minutes) / eveningHalfLife) }
-        return (1 - left(now - since)) / (1 - left(bed - since))
+        let curve = { (n: Int) in eveningCurve(minutesFromSunset: Double(n) - warmBeforeSunset) }
+        return (curve(since) - curve(now)) / (curve(since) - curve(bed))
     }
 
-    /// Minutes for the evening's fade to halve what's left. 150 came from the
-    /// evenings of 2026-11-01 to 09; on 11-10 to 16, with holds kept across
-    /// relaunches, the median of your drags ran about 2 under it from an hour
-    /// after sunset. 90 still ran 3 to 5 over it on 11-17 to 24; pairs of your own
-    /// successive drags on both weeks fit 60 to 66, and 60 lies on the median.
-    static let eveningHalfLife = 60.0
+    /// The evening's brightness, by minutes from sunset: a step shaped like the
+    /// sun going (26.9, centered 2 minutes before sunset), plus the room after
+    /// dark (9.5, halving every 87 minutes). Least squares on the median of your
+    /// drags, 2026-11-10 to 12-04 (16 nights, rms 0.6). A single fade halving
+    /// every 60 minutes, the curve before it, started too low and stayed 1 to 3
+    /// over you from 30 minutes after sunset to 2 hours: you dropped fast while the
+    /// daylight went, then slowly once the room was lamps (the sensor read dark at
+    /// a median of +60 min).
+    static func eveningCurve(minutesFromSunset x: Double) -> Double {
+        26.9 / (1 + exp((x + 2) / 22.8)) + 9.5 * pow(2, -x / 87.4)
+    }
+
+    /// The highest the slide starts: the curve where Night Shift starts warming.
+    /// The room's brightness then went to 46 to 100 on sunny days, and you dragged
+    /// it down at once (to 28 to 44, 18 of 20 twilight drags on 11-25 to 12-04).
+    /// A dimmer room starts lower, so the screen never jumps up at dusk.
+    static var eveningStartCeiling: Double { eveningCurve(minutesFromSunset: -warmBeforeSunset) }
+
+    /// Where the slide starts: the room's brightness at the handover, no higher than the ceiling.
+    static func eveningStart(roomBrightness b: Double) -> Double { min(b, eveningStartCeiling) }
 
     /// A value `dark` of the way to its night value, never up to it when it's
     /// already lower.
