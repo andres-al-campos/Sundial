@@ -1,6 +1,6 @@
 # Lamps
 
-Updated 2026-11-17 21:03, at 1.2.0.
+Updated 2026-12-05 18:41, at 1.2.0.
 
 Sundial sets the Hue lamps through the day from your scenes, so the room's
 artificial light follows the natural light along with the screen.
@@ -15,6 +15,9 @@ artificial light follows the natural light along with the screen.
 - **Popup.** The popup's Lights tab (Light, with one bulb, the window's name for them) has a row per bulb: its true colour, its name, and a
   brightness slider with a sun before it, as Control Center's display slider has. A drag moves
   the bulb as it goes and holds it, as the window's card does, and turns on a bulb that was off.
+  Colour comes with brightness on this slider, along a line fitted to Light 1's keys (5705K at
+  100%, about 2100K at 40%, deep red at 21%), so one drag nudges both. Each hold goes in the room
+  log as a `hold <bulb>=<brightness>/<x>/<y>` event, so a fit can tell your nudges from the keys.
   While paused there's no hold: the drag just sets the bulb, and pausing ends every hold, from
   the button or the command line, so Resume takes every bulb back to the day.
   A click on the name opens the window. Over the rows one line says Paused, when the next

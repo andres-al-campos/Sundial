@@ -99,12 +99,16 @@ struct LightingPanel: View {
                     // Dragging a bulb switched off brings it on: more light is what the drag asks for.
                     $0.on = true
                     $0.brightness = max(1, b)
+                    $0.xy = LightDay.linkedXY(brightness: $0.brightness)
                 }
                 // Paused, nothing holds it, so this is where the slider learns where the bulb is.
                 if !appState.lampsFollow { read[bulb.id] = set }
             }), in: 0...100, onEditingChanged: { editing in
                 dragging = editing
-                if !editing { appState.onEndLampPreview?() }
+                if !editing {
+                    appState.onEndLampPreview?()
+                    if appState.lampsFollow { appState.onLogEvent?(LightDay.holdEvent(name: bulb.name, now(bulb.id))) }
+                }
             })
             .controlSize(.small)
             Text(look.on ? "\(Int(look.brightness.rounded()))%" : "Off")

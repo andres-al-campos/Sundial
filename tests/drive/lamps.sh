@@ -252,6 +252,14 @@ check("leaving that white keeps the new one", LightDay.keptKelvin(leaving: LampB
 let colourFirst = LightDay.keptKelvin(leaving: green, kept: nil)
 check("a keyframe already a colour keeps what it showed", colourFirst == LightDay.sliderKelvin(green, kept: nil), colourFirst)
 
+// The popup's slider brings colour with brightness, along the line fitted to Light 1's keys.
+check("linked: 100% is Light 1's top key, 5705K", abs(LightDay.linkedKelvin(brightness: 100) - 5705) < 1, LightDay.linkedKelvin(brightness: 100))
+check("linked: 40% is near candle, about 2100K", abs(LightDay.linkedKelvin(brightness: 40) - 2104) < 20, LightDay.linkedKelvin(brightness: 40))
+check("linked: 21% is the deep red of the night keys", LightDay.kelvin(LightDay.linkedXY(brightness: 21)) <= 1100, LightDay.kelvin(LightDay.linkedXY(brightness: 21)))
+check("linked: dimmer is never cooler", stride(from: 1.0, to: 100, by: 1).allSatisfy { LightDay.linkedKelvin(brightness: $0) <= LightDay.linkedKelvin(brightness: $0 + 1) }, "")
+let ev = LightDay.holdEvent(name: "Desk, left", .init(on: true, brightness: 42, xy: LampBlend.XY(x: 0.5, y: 0.41)))
+check("a hold's log event has no comma, so the CSV row keeps its columns", !ev.contains(",") && ev == "hold Desk  left=42.0/0.5000/0.4100", ev)
+
 if !failures.isEmpty {
     failures.forEach { print("    \($0)") }
     exit(1)
@@ -280,4 +288,4 @@ if ! grep -q 'days\[l.id\] ?? LightDay.defaultKeys' src/control/LampController.s
     echo "✗ lamps: a new bulb no longer gets LightDay.defaultKeys, so it has no keyframes and Sundial leaves it alone. Use them for a bulb with no scene, in LampController.syncBulbs."
     exit 1
 fi
-echo "✓ lamps: scenes blend in brightness and xy between keyframes, wrap midnight, the night scene holds until 30 minutes before Morning, whites convert to xy, and the scenes sit on the sun and Night Shift's ramp, DuskLight at bedtime; importing them into per-bulb keyframes keeps every minute the same, time pickers read the clock on the days it changes, a new bulb starts on sunrise, sunset and bedtime, and only whites have a temperature, with the slider staying put through colours"
+echo "✓ lamps: scenes blend in brightness and xy between keyframes, wrap midnight, the night scene holds until 30 minutes before Morning, whites convert to xy, and the scenes sit on the sun and Night Shift's ramp, DuskLight at bedtime; importing them into per-bulb keyframes keeps every minute the same, time pickers read the clock on the days it changes, a new bulb starts on sunrise, sunset and bedtime, and only whites have a temperature, with the slider staying put through colours; the popup's slider brings colour with brightness (5705K at 100%, deep red at 21%) and its holds go in the room log"

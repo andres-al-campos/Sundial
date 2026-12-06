@@ -93,6 +93,8 @@ class AppState: ObservableObject {
     var onPreviewLamps: (([String: LightDay.State]) -> Void)?
     /// Set by the app at startup: hand the bulbs back to their days.
     var onEndLampPreview: (() -> Void)?
+    /// Set by the app at startup: a row in the room log with only an event.
+    var onLogEvent: ((String) -> Void)?
     /// While paused: where a preview's way back leaves these bulbs.
     var onKeepLamps: (([String: LightDay.State]) -> Void)?
     /// Set by the app at startup: rename a bulb on the bridge.

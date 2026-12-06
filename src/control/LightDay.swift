@@ -404,6 +404,26 @@ enum LightDay {
     /// window is too much at night; lowering the curve rather than capping it keeps 80% and 100% apart.
     static func shade(brightness: Double) -> Double { 0.22 + 0.68 * pow(max(0, brightness) / 100, 0.6) }
 
+    /// The colour a bulb's brightness brings with it on the popup's slider, so one drag nudges
+    /// both: K = 5705 × (brightness/100)^1.09, fitted to Light 1's keys on 2026-12-05 through
+    /// its 100% key (100% at 5705K, 40% near 2100K, 21% at 1000K, its deep-red night keys).
+    /// A filament's line was the alternative: it stays near its full colour until nearly off,
+    /// and "it's an artificial sunset that ends at your bedtime", not a dimmed bulb.
+    static func linkedKelvin(brightness b: Double) -> Double {
+        max(LampBlend.lowestKelvin, 5705 * pow(max(b, 1) / 100, 1.09))
+    }
+
+    static func linkedXY(brightness b: Double) -> LampBlend.XY {
+        LampBlend.xy(mirek: 1_000_000 / linkedKelvin(brightness: b))
+    }
+
+    /// The room log's event for a hold from the popup, in the lamps column's own form, so a fit can
+    /// tell your nudges from the keys.
+    static func holdEvent(name: String, _ look: State) -> String {
+        let safe = name.replacingOccurrences(of: ",", with: " ")
+        return look.on ? String(format: "hold %@=%.1f/%.4f/%.4f", safe, look.brightness, look.xy.x, look.xy.y) : "hold \(safe)=off"
+    }
+
     /// The colour temperature nearest an xy, a colour's too.
     static func kelvin(_ xy: LampBlend.XY) -> Int {
         stride(from: Int(LampBlend.lowestKelvin), through: 6500, by: 50)
