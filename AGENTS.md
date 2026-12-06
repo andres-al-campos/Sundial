@@ -19,6 +19,12 @@ file refines one or names an exception.
 - 2026-11-05 13:35, 1.1.0. **Just right for the room.** The screen and the lamps are bright enough to
   see by in daylight and dim enough not to glare at night, and they get there
   gradually, so nobody notices them change.
+- 2026-12-05 19:12, 1.2.0. **The light reaching your eyes is one total.** Sky, screen and lamps add up. As the sky
+  leaves, the lamps make up part of it, so sunset is a step down to a lower level and then a
+  slow fall to bedtime, not a slide to nothing; the screen follows the sky, and the lamps carry
+  the room after it. Why: "my intent is for the light that enters my eyes to kind of be offset
+  with the light bulbs so the sunset doesn't actually feel like light going to 0". (From the
+  screen's fitted evening and the lamp keys, 2026-12-05.)
 - 2026-11-05 14:07, 1.1.0. **The room shows what you're changing.** When seeing the change is the point
   of a control, which is what it's named for, the monitor and bulbs move as you
   drag, with no Preview button. When it isn't, the room stays put, so fiddling
