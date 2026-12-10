@@ -13,6 +13,11 @@ enum MainWindow {
     /// lets the window come down to it.
     static let minPage = NSSize(width: 600, height: 420)
 
+    static var isOpen: Bool { window.map { $0.isVisible || $0.isMiniaturized } ?? false }
+
+    /// Closing it puts Sundial back in the menu bar alone; the work goes on.
+    static func close() { window?.close() }
+
     static func show(_ state: AppState) {
         NSApp.setActivationPolicy(.regular)
         if window == nil {

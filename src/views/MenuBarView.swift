@@ -37,6 +37,7 @@ struct MenuBarView: View {
 
             HStack {
                 Button("Quit Sundial") {
+                    SundialAppDelegate.quitFromPopup = true
                     NSApplication.shared.terminate(nil)
                 }
                 .buttonStyle(.outlined(Layout.dim))

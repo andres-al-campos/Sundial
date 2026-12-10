@@ -75,6 +75,8 @@ If something works that isn't listed here, a note or PR is welcome.
 2. Open it. If macOS blocks it, go to System Settings → Privacy & Security and click **Open Anyway**.
 3. Click the sun in the menu bar, then **Connect Monitor**, and drag Brightness to a level you like.
 
+Sundial keeps working with its window shut. ⌘Q in the window closes it and leaves Sundial in the menu bar; to stop Sundial, click the sun, then **Quit Sundial**.
+
 ### Option 2: build from source
 
 Needs Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen).

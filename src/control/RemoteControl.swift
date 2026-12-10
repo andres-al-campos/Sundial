@@ -160,6 +160,19 @@ final class SundialAppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated { MainWindow.show(state) }
     }
 
+    /// Set by the popup's Quit Sundial, the one quit that always quits.
+    static var quitFromPopup = false
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let request = QuitRequest.from(popup: Self.quitFromPopup, event: event, sender: QuitRequest.sender(of: event))
+        return MainActor.assumeIsolated {
+            guard request.closesWindowInstead(windowOpen: MainWindow.isOpen) else { return .terminateNow }
+            MainWindow.close()
+            return .terminateCancel
+        }
+    }
+
     /// A click on the Dock icon while Sundial runs, with its window shut or not.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if let state = Self.state {
