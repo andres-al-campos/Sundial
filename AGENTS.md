@@ -13,7 +13,7 @@ and install with `./build.sh` (see `docs/development.md`).
 How Sundial ought to be, so a session can decide a case nobody has met yet.
 Rulings on one thing go in that feature's file, under Calls, and name the
 principle they apply. The Principles in the `AGENTS.md` files above
-this one (walled_garden's and `~/Projects/Code`'s) hold here too, unless this
+this one (_walled_garden's and `~/Projects/Code`'s) hold here too, unless this
 file refines one or names an exception.
 
 - 2026-11-05 13:35, 1.1.0. **Just right for the room.** The screen and the lamps are bright enough to
