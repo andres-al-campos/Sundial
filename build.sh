@@ -98,8 +98,10 @@ if [ -f build.local.env ]; then
     # shellcheck disable=SC1091
     . ./build.local.env
 fi
-if [ "$INSTALL" = "1" ] && [ ! -d "$INSTALL_DIR" ]; then
-    echo "error: install folder '$INSTALL_DIR' doesn't exist. Create it with 'mkdir -p \"$INSTALL_DIR\"' or fix INSTALL_DIR in build.local.env."
+if [ "$INSTALL" = "1" ] && ! mkdir -p "$INSTALL_DIR" 2>/dev/null; then
+    echo "error: couldn't create the install folder '$INSTALL_DIR': this user can't write there."
+    echo "       Set INSTALL_DIR in build.local.env to a folder you can write, such as"
+    echo "       INSTALL_DIR=\$HOME/Applications, or build without installing: ./build.sh --no-install"
     exit 1
 fi
 
