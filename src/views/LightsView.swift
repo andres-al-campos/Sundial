@@ -262,6 +262,7 @@ struct LightsView: View {
             .buttonStyle(.borderless)
             .hoverShade()
             .help("Close")
+            .accessibilityLabel("Close")
             .padding(Layout.cardPadding - 4)
         }
         .padding(.horizontal, Layout.edge)
@@ -531,6 +532,10 @@ struct LightsView: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .onTapGesture { selectBulb(bulb.id) }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityHint("Shows the bulb's settings")
+            .accessibilityAction { selectBulb(bulb.id) }
         }
     }
 
@@ -548,6 +553,10 @@ struct LightsView: View {
             .onTapGesture { toggle(Selection(bulb: bulb.id, key: key.id)) }
             .contextMenu { keyMenu(key, bulb: bulb) }
             .help(Self.keyHelp(key, marks: marks))
+            .accessibilityElement()
+            .accessibilityLabel("\(bulb.name) key, \(Self.keyHelp(key, marks: marks))")
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { toggle(Selection(bulb: bulb.id, key: key.id)) }
     }
 
     // MARK: - Menus

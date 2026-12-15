@@ -77,7 +77,7 @@ extension MenuBarView {
             Text("Display Follows")
                 .font(.caption)
             Spacer(minLength: 0)
-            PopUp(items: Self.modeNames, selected: appState.mode == .auto ? 0 : 1) { i in
+            PopUp(items: Self.modeNames, selected: appState.mode == .auto ? 0 : 1, label: "Display follows") { i in
                 // The popup resizes to the other mode's panel, eased, not in one jump.
                 withAnimation(.easeInOut(duration: 0.15)) { appState.setMode(i == 0 ? .auto : .schedule) }
             }
@@ -147,6 +147,9 @@ struct Segments<Value: Hashable>: View {
                         guard !on else { return }
                         onPick(item)
                     }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                    .accessibilityAction { if !on { onPick(item) } }
             }
         }
         .padding(2)

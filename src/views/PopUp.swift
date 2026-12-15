@@ -6,6 +6,8 @@ import SwiftUI
 struct PopUp: NSViewRepresentable {
     let items: [String]
     let selected: Int
+    /// What VoiceOver calls it: the row's text beside it isn't joined to it.
+    var label = ""
     let pick: (Int) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -13,6 +15,7 @@ struct PopUp: NSViewRepresentable {
     func makeNSView(context: Context) -> NSPopUpButton {
         let button = EdgePopUpButton(frame: .zero, pullsDown: false)
         button.font = .systemFont(ofSize: NSFont.systemFontSize(for: .small))
+        button.setAccessibilityLabel(label)
         button.setContentHuggingPriority(.defaultLow, for: .horizontal)
         button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return button
