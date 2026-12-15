@@ -330,14 +330,22 @@ private struct PresetCardRow: View {
                         onExpandToggle()
                     }
                 }
+                .accessibilityElement()
+                .accessibilityLabel(isExpanded ? "Collapse \(preset.name)" : "Expand \(preset.name)")
+                .accessibilityAddTraits(.isButton)
+                .accessibilityHidden(!collapses)
+                .accessibilityAction { onExpandToggle() }
 
             HStack(spacing: 10) {
                 Circle()
                     .fill(isActive ? Color.orange : Color.secondary.opacity(0.3))
                     .frame(width: 8, height: 8)
+                    .accessibilityLabel("Active")
+                    .accessibilityHidden(!isActive)
 
                 VStack(alignment: .leading, spacing: 2) {
                     TextField("", text: $nameDraft)
+                        .accessibilityLabel("Preset name")
                         .textFieldStyle(.plain)
                         .font(.subheadline.weight(.medium))
                         .focused($nameFocused)
@@ -472,7 +480,7 @@ private struct PresetEditorBody: View {
                 Spacer()
                 Text("Enabled")
                     .font(.caption)
-                Toggle("", isOn: Binding(
+                Toggle("Enabled", isOn: Binding(
                     get: { draft.enabled },
                     set: { newValue in
                         draft.enabled = newValue
