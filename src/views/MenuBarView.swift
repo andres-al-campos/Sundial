@@ -155,7 +155,7 @@ struct Segments<Value: Hashable>: View {
         .padding(2)
         .background(RoundedRectangle(cornerRadius: 7).fill(Color.primary.opacity(0.07)))
         // Only the pill animates; the panel below swaps in its own transaction.
-        .animation(.easeOut(duration: 0.22), value: picked)
+        .animation(Layout.moving(.easeOut(duration: 0.22)), value: picked)
         .animation(.easeOut(duration: 0.15), value: orange)
     }
 }

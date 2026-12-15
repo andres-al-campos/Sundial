@@ -114,8 +114,8 @@ struct PresetListView: View {
             // The rows animate, and the scroll view gets their final height at once. A
             // withAnimation around the change animated the scroll view's own content size
             // too, whatever the frame said, resizing the scroll bar's handle on every frame.
-            .animation(.easeInOut(duration: 0.15), value: expandedPresetID)
-            .animation(.easeInOut(duration: 0.15), value: sortedPresets.map(\.id))
+            .animation(Layout.moving(.easeInOut(duration: 0.15)), value: expandedPresetID)
+            .animation(Layout.moving(.easeInOut(duration: 0.15)), value: sortedPresets.map(\.id))
             .frame(height: finalHeight.map { max($0, held) }, alignment: .top)
             .background(GeometryReader { g in
                 Color.clear.onChange(of: g.frame(in: .named(Self.space)).minY, initial: true) { _, y in scrolled.y = -y }
@@ -146,7 +146,7 @@ struct PresetListView: View {
             // Closing below the new end: scroll there with the rows, so the list arrives as it
             // shrinks instead of jumping.
             if scrolled.y > new - height, let last = sortedPresets.last?.id {
-                withAnimation(.easeInOut(duration: 0.15)) { proxy.scrollTo(last, anchor: .bottom) }
+                withAnimation(Layout.moving(.easeInOut(duration: 0.15))) { proxy.scrollTo(last, anchor: .bottom) }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 if finalHeight == new { held = new }
@@ -188,7 +188,7 @@ struct PresetListView: View {
             if top < scrolled.y || top + expandedHeight > scrolled.y + height {
                 // Next turn: in this one the new row isn't laid out yet, and a scroll to it does nothing.
                 DispatchQueue.main.async {
-                    withAnimation(.easeInOut(duration: 0.15)) { proxy.scrollTo(id, anchor: top < scrolled.y ? .top : .bottom) }
+                    withAnimation(Layout.moving(.easeInOut(duration: 0.15))) { proxy.scrollTo(id, anchor: top < scrolled.y ? .top : .bottom) }
                 }
             }
         }

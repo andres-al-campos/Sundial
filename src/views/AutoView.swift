@@ -114,7 +114,7 @@ private struct RoomMeter: View {
                     .fill(Color.primary)
                     .frame(width: 2, height: 14)
                     .offset(x: max(0, min(geo.size.width - 2, geo.size.width * position - 1)))
-                    .animation(.easeInOut(duration: 0.8), value: position)
+                    .animation(Layout.moving(.easeInOut(duration: 0.8)), value: position)
             }
             .frame(height: geo.size.height)
         }
