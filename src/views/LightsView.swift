@@ -677,12 +677,12 @@ struct LightsView: View {
     /// the slide rather than sliding with it.
     private func slideCard(open: Bool) {
         guard open else {
-            withAnimation(.easeOut(duration: Layout.slide)) { cardOpen = false }
+            withAnimation(Layout.moving(.easeOut(duration: Layout.slide))) { cardOpen = false }
             return
         }
         DispatchQueue.main.async {
             guard selection != nil else { return }
-            withAnimation(.easeOut(duration: Layout.slide)) { cardOpen = true }
+            withAnimation(Layout.moving(.easeOut(duration: Layout.slide))) { cardOpen = true }
         }
     }
 
@@ -908,6 +908,12 @@ enum Layout {
     /// Hung from the rows' card as a drawer, with room below it.
     static let cardRoom: CGFloat = cardHeight + rowsPadding
     static let slide = 0.28
+
+    /// An animation that moves something across the screen, or none when Reduce Motion is on,
+    /// where the move becomes a cut. Fades keep their animation: they don't move anything.
+    static func moving(_ animation: Animation) -> Animation? {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? nil : animation
+    }
 
     /// Whether the rows fit in `height`: their card's padding, the marks and hours, and a row
     /// and a gap per bulb.
