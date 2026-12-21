@@ -1,6 +1,6 @@
 # Lamps
 
-Updated 2026-12-05 18:41, at 1.2.0.
+Updated 2026-12-20 20:13, at 1.2.0.
 
 Sundial sets the Hue lamps through the day from your scenes, so the room's
 artificial light follows the natural light along with the screen.
@@ -117,7 +117,7 @@ The lint `tests/drag-moves-time.sh` checks the window's half of that: a drag's f
 
 `./build.sh drive window` (~20s): builds the real window from the code as it is and renders Lights off-screen to PNGs, dark and light, taking no focus. `WINDOW_OUT=dir` keeps them and `WINDOW_REAL=1` starts from a throwaway copy of the real config. It shows the window at rest; showing a card takes a scratch copy of `src/` calling the view's private functions.
 
-`./build.sh drive popup` (~20s): builds the real popup and renders both tabs off-screen, taking no focus. It checks the Lights label turns orange while a bulb is held and that neither a hold nor declined Keychain access resizes the popup. `POPUP_OUT=dir` keeps the PNGs. A slider's drag isn't driven: the hold it makes is `AppState.holdLamp`, the window card's too.
+`./build.sh drive popup` (~20s): builds the real popup and renders both tabs off-screen, taking no focus. It checks the Lights label turns orange while a bulb is held that neither a hold nor declined Keychain access resizes the popup, and that the popup opens with nothing focused each time while Tab still reaches a control. A real Tab is by hand: the drive's window can't become key. `POPUP_OUT=dir` keeps the PNGs. A slider's drag isn't driven: the hold it makes is `AppState.holdLamp`, the window card's too.
 
 `./build.sh drive popup-list` (~3s): opens the time menu's real list and checks it sits on the button's edges, with the chosen item over the label. It flashes in the screen's bottom-left corner for under half a second, taking no focus, since macOS moves a list opened off-screen onto a display. Renders can't show an open list: four fixes looked right closed and opened off the button's edges.
 

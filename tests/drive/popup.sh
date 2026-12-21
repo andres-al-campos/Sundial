@@ -85,6 +85,29 @@ Task { @MainActor in
         if seen[name]!.colours < 20 { failures.append("\(name): the popup rendered blank. Something stopped MenuBarView drawing; see src/views/MenuBarView.swift.") }
         w.orderOut(nil)
     }
+    // A focus ring is for the keyboard. With Full Keyboard Access on, AppKit focused the popup's
+    // first control as it opened, ring and all; the menu bar's panel is a titled window and keeps
+    // its views between opens, so this one is too.
+    do {
+        state.popupTab = .display
+        let w = NSWindow(contentRect: NSRect(x: -8000, y: 100, width: 320, height: 600), styleMask: [.titled], backing: .buffered, defer: false)
+        w.contentView = NSHostingView(rootView: MenuBarView().environmentObject(state))
+        func focus() -> String { w.firstResponder.map { $0 === w ? "nothing" : "a control" } ?? "nothing" }
+        w.orderBack(nil)
+        await wait(0.8)
+        let opened = focus()
+        w.selectNextKeyView(nil)
+        let tabbed = focus()
+        w.orderOut(nil)
+        await wait(0.5)
+        w.orderBack(nil)
+        await wait(0.8)
+        let reopened = focus()
+        if opened != "nothing" || tabbed != "a control" || reopened != "nothing" {
+            failures.append("the popup should open with nothing focused, each time, and Tab should still reach a control (opened: \(opened), Tab: \(tabbed), reopened: \(reopened)). MenuBarView's root keeps .nothingFocusedOnOpen(); never .focusEffectDisabled(), which hides the ring from Tab too.")
+        }
+        w.orderOut(nil)
+    }
     state.holds = [:]
     if let a = seen["display"]?.orange, let b = seen["display-held"]?.orange, b <= a + 20 {
         failures.append("the Lights tab's label isn't orange while a bulb is held (\(a) orange pixels without a hold, \(b) with). Segments in src/views/MenuBarView.swift colours the item MenuBarView passes as orange, from AppState.lampsOffTheDay.")
@@ -115,4 +138,4 @@ if ! swiftc -target arm64-apple-macos14 -o "$work/popup" "$work/main.swift" test
     exit 1
 fi
 CFFIXED_USER_HOME="$work/home" "$work/popup" "$out"
-echo "✓ popup: both tabs render off-screen, the Lights label turns orange while a bulb is held, and neither a hold nor a declined Keychain resizes the popup${POPUP_OUT:+, PNGs in $POPUP_OUT}"
+echo "✓ popup: both tabs render off-screen, it opens with no focus ring each time while Tab still reaches a control, the Lights label turns orange while a bulb is held, and neither a hold nor a declined Keychain resizes the popup${POPUP_OUT:+, PNGs in $POPUP_OUT}"

@@ -118,7 +118,7 @@ preview, add, delete, and Cmd-Z through the Edit menu).
   slider's place, not on hover: a slider that can't move has nothing to show,
   and the reason is the thing worth reading. Applies *The room shows what
   you're changing*.
-- 2026-12-10 19:04, 1.2.0. Jitter on the first open after launch counts too,
+- 2026-10-21 21:31, 1.0.3. Jitter on the first open after launch counts too,
   though nothing is kept yet: the list's first height is computed from its
   rows. A case of _walled_garden's "A menu bar popup opens at its final size".
 - 2026-11-02 02:08, 1.1.0. The popup's footer has Quit on the left and Open Sundial on the right, in

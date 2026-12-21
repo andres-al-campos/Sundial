@@ -57,6 +57,7 @@ struct MenuBarView: View {
             .padding(.vertical, 10)
         }
         .frame(width: 320)
+        .nothingFocusedOnOpen()
         .onDisappear {
             // Popup closed: end any preview, so the monitor goes back to the
             // scheduled preset.
