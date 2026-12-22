@@ -1,12 +1,20 @@
+<div align="center">
+
+<img src="src/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="128" alt="">
+
 # Sundial
 
-![Sundial dimming a room's monitor and lamps through the evening, ending in an artificial sunset at bedtime (the room is rendered)](docs/demo.webp)
+**Make your screen and lamps follow the sun, and set at your bedtime.**
+
+<a href="https://github.com/andres-al-campos/Sundial/releases/latest"><img src="docs/download.svg" height="52" alt="Download for Mac"></a>
+
+Free and open source · macOS 14 or later · [Build from source](#option-2-build-from-source)
+
+<p><img src="docs/demo.webp" alt="Sundial dimming a room's monitor and lamps through the evening, ending in an artificial sunset at bedtime (the room is rendered)"></p>
+
+</div>
 
 A menu bar app that controls your monitor's brightness and your Philips Hue bulbs' colors in sync, so you never have to touch a slider. During the day the screen follows the room's light through the Mac's light sensor; at night, it simulates a sunset that ends at your bedtime.
-
-[![Release](https://img.shields.io/github/v/release/andres-al-campos/Sundial?color=007ec6)](https://github.com/andres-al-campos/Sundial/releases/latest)
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-5E5CE6?logo=apple&logoColor=white)
-[![License](https://img.shields.io/github/license/andres-al-campos/Sundial?color=2a8f3a)](LICENSE)
 
 ## Why Sundial
 
