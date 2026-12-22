@@ -72,7 +72,7 @@ If something works that isn't listed here, a note or PR is welcome.
 ### Option 1: download
 
 1. Download the DMG from the [latest release](https://github.com/andres-al-campos/Sundial/releases/latest) and drag Sundial into Applications.
-2. Open it. If macOS blocks it, go to System Settings → Privacy & Security and click **Open Anyway**.
+2. Open it. macOS will block it the first time, because Sundial isn't notarized: that takes a paid Apple developer account. To open it anyway, click **Done**, go to System Settings → Privacy & Security, scroll down to Security, and click **Open Anyway**. The button stays there for about an hour after you try to open the app. You only do this once per download. If you'd rather not, build it from source (Option 2).
 3. Click the sun in the menu bar, then **Connect Monitor**, and drag Brightness to a level you like.
 
 Sundial keeps working with its window shut. ⌘Q in the window closes it and leaves Sundial in the menu bar; to stop Sundial, click the sun, then **Quit Sundial**.
