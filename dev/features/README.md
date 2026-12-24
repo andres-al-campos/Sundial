@@ -1,6 +1,6 @@
 # Sundial features
 
-Updated 2026-11-23 20:13, at 1.2.0.
+Updated 2026-12-24 16:14, at 1.2.0.
 
 What a user can do with Sundial, how to reach it, and how to drive it. Read
 this before adding anything: if it's already here, extend it instead of
@@ -51,6 +51,6 @@ hand.
 
 A drive that opens windows calls `stayOutOfTheWay()` from
 `tests/drive/support/off-screen.swift`, so it never takes the keyboard and its
-windows sit off every display (*Testing stays out of the owner's way*, in
+windows sit off every display (*Test without interrupting the owner*, in
 `~/Projects/Code/AGENTS.md`). A window that has to be on a real display, such as
 one whose menu opens, goes on a display other than the main one.

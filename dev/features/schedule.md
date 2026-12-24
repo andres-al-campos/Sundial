@@ -138,7 +138,7 @@ preview, add, delete, and Cmd-Z through the Edit menu).
 - 2026-11-09 01:36, 1.1.0. Adding a preset opens its card where it sorts: it fades in, the open card closes and the rows
   slide to make room, all in one 0.15s animation. The list scrolls only when the new card would
   open out of view, and in that same animation: a scroll after the rows had moved "snapped the
-  camera". "nothing should ever teleport". Applies *Motion spends attention*.
+  camera". "nothing should ever teleport". Applies *Use motion only where the user should look*.
 - 2026-11-09 17:23, 1.1.0. Deleting the open card opens the one after it, or the one before when it was the last, as
   Mac lists do. The one before was tried first, since its Delete isn't under the pointer and a
   quick second click can't delete it too; the user chose the standard over that. Applies *Never a
