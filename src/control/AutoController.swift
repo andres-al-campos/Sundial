@@ -40,6 +40,10 @@ final class AutoController {
         var evening: Bool
         var brightness: Double
         var contrast: Double
+        /// What a bright room had above the slide's start, eased out by sunset
+        /// (`RoomLight.handoverLeft`). Nil after a drag: the slide runs from what you chose.
+        var over: Double?
+        var start: Double { brightness + (over ?? 0) }
 
         static var url: URL { AppState.supportDirectory.appendingPathComponent("auto-slide.json") }
         static func saved() -> Slide? {
@@ -226,7 +230,7 @@ final class AutoController {
         guard state.previewingPresetID == nil else { return }
 
         let lux = state.roomLux ?? RoomLight.referenceLux
-        let comps = Calendar.autoupdatingCurrent.dateComponents([.hour, .minute], from: now)
+        let comps = Calendar.autoupdatingCurrent.dateComponents([.hour, .minute, .second], from: now)
         let minute = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
         let schedule = SunClock.schedule(on: now, bedtime: state.bedtime)
         evening = RoomLight.isEvening(minuteOfDay: minute, schedule: schedule)
@@ -237,8 +241,9 @@ final class AutoController {
         if evening {
             if slide == nil {
                 let seen = lastLit.flatMap { now.timeIntervalSince($0.at) < Self.handoverWindow ? $0.brightness : nil }
-                let b = RoomLight.eveningStart(roomBrightness: seen ?? RoomLight.brightness(level: state.dayLevel, lux: RoomLight.duskLux))
-                slide = Slide(minute: schedule.from, at: now, evening: true, brightness: b, contrast: RoomLight.contrast(brightness: b, scale: state.autoContrastScale))
+                let room = seen ?? RoomLight.brightness(level: state.dayLevel, lux: RoomLight.duskLux)
+                let b = RoomLight.eveningStart(roomBrightness: room)
+                slide = Slide(minute: schedule.from, at: now, evening: true, brightness: b, contrast: RoomLight.contrast(brightness: b, scale: state.autoContrastScale), over: room - b)
             }
             let s = slide!
             dark = RoomLight.eveningFraction(minuteOfDay: minute, since: s.minute, schedule: schedule)
@@ -246,6 +251,13 @@ final class AutoController {
             // it isn't pulled back to a dimmer start.
             target.brightness = dark >= 1 ? state.autoNightMinimum : RoomLight.slid(s.brightness, toward: state.autoNightMinimum, dark: dark)
             target.contrast = dark >= 1 ? state.autoNightContrast : RoomLight.slid(s.contrast, toward: state.autoNightContrast, dark: dark)
+            if dark < 1, let over = s.over, over > 0 {
+                // To the second: by the minute it would move up to 5 points at a time.
+                let since = Double((minute - schedule.from + 24 * 60) % (24 * 60)) + Double(comps.second ?? 0) / 60
+                let left = RoomLight.handoverLeft(minutesSinceStart: since)
+                target.brightness += over * left
+                target.contrast += (RoomLight.contrast(brightness: s.brightness + over, scale: state.autoContrastScale) - s.contrast) * left
+            }
         } else {
             dark = 0
             if lux > RoomLight.floorLux { slide = nil }
@@ -332,7 +344,7 @@ final class AutoController {
             set == .nightContrast ? String(format: "%.1f", state.autoNightContrast) : "",
             set == .hold ? "1" : "",
             LightDay.logged(state.lampsRead, bulbs: state.lights ?? []),
-            slide.map { String(format: "%.1f", $0.brightness) } ?? "",
+            slide.map { String(format: "%.1f", $0.start) } ?? "",
             "",
         ]
         Self.append(fields)

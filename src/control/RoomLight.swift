@@ -133,7 +133,16 @@ enum RoomLight {
     static var eveningStartCeiling: Double { eveningCurve(minutesFromSunset: -warmBeforeSunset) }
 
     /// Where the slide starts: the room's brightness at the handover, no higher than the ceiling.
+    /// What a brighter room had above it eases out by `handoverLeft`.
     static func eveningStart(roomBrightness b: Double) -> Double { min(b, eveningStartCeiling) }
+
+    /// How much is left of what the room had above the ceiling, 1 at the handover to 0 at sunset,
+    /// fast first. Dropping it at once took the screen from 82 to 33 in a minute while the room
+    /// still read 514 lux (2026-12-24). Against the 24 brightnesses you set in that half hour on
+    /// bright evenings, this misses by 6.6 on average, a straight line by 7.4 and the drop by 10.0.
+    static func handoverLeft(minutesSinceStart m: Double) -> Double {
+        pow(1 - min(max(m / warmBeforeSunset, 0), 1), 2)
+    }
 
     /// A value `dark` of the way to its night value, never up to it when it's
     /// already lower.

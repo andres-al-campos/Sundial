@@ -1,6 +1,6 @@
 # Room Light
 
-Updated 2026-12-05 17:52, at 1.2.0.
+Updated 2026-12-26 13:50, at 1.2.0.
 
 Sundial reads the room's light with the MacBook's ambient light sensor and
 sets the monitor from it before sunset and from the clock after. It's the main mode and needs no
@@ -41,7 +41,8 @@ presets; Schedule (the presets) is the other. The code calls it Auto
 - **After sunset, the clock dims to bedtime.** From where Night Shift starts
   warming (30 minutes before sunset, where the lamps start on Twilight), lux
   stops counting: brightness and contrast fade from what the room gave at that
-  moment, no higher than 33, along your fitted evening (a step shaped like the
+  moment along your fitted evening, which starts at 33 (what a bright room had above that eases
+  out by sunset, fast first) (a step shaped like the
   sun going, centered on sunset, then a slow fade for the room after dark), to the night pair (brightness 1, contrast 3 to start) by
   bedtime, and stay there until Night Shift turns off. If Sundial didn't see
   the handover, it starts from your level at 38 lux, the median there over the
@@ -83,7 +84,8 @@ Preconditions: none; needs the Swift toolchain, no sensor or monitor.
 a harness. It checks that brightness before sunset is the level times the
 room's square root (the day's drags at 35 to 470 lux, never past 100, level 0
 darkest), that the evening fades to the night pair by bedtime, fastest first, and not
-outside Night Shift's hours, that only a lit daytime drag saves the level, that a set
+outside Night Shift's hours, that the handover from a room at any brightness has no jump and is on
+the fitted evening by sunset, that only a lit daytime drag saves the level, that a set
 brightness comes back in the same room and scales in another, that a set
 contrast comes back at the same brightness and scales with it, that a click on
 the location map gives the whole degree under it and moves the sun, that a
@@ -93,7 +95,8 @@ parses), that Night Shift lands near the presets it was fitted to, that the blin
 shutting as logged (237 → 35 lux) lands in about 20 seconds, and that a 1s
 spike or dip (a hand at the notch) leaves the average where it was.
 
-Last driven: 2026-11-09, macOS. Passed; it failed as expected with the Night Shift ramp an hour
+Last driven: 2026-12-26, macOS. Passed; it failed as expected with the handover dropping to 33 at
+once (2026-12-26). Before that it failed as expected with the Night Shift ramp an hour
 late and with the median removed (2026-10-26), and with the evening a straight line (2026-11-09).
 
 Seen on the real thing 2026-10-26: installed, it read 27 lux, stayed up, and
@@ -295,3 +298,7 @@ real reply from the M27Q.
   median of +60 minutes. A smooth step for the sun plus a slow fade for the room fits it within 0.6.
   A start from the sensor on a log rule was tried and missed your drags by more than Auto did (median
   4.9 against 3.0). Applies *Just right for the room*.
+- 2026-12-26 13:50, 1.2.0. A bright room eases onto the fitted evening between the handover and sunset instead of dropping to
+  its start at once. The level was right but the drop showed: 82 to 33 in a minute with the room at
+  514 lux (2026-12-24), and 6 of that week's 9 evening drags came in the 20 to 50 minutes before
+  sunset. Applies *Just right for the room*.

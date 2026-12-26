@@ -77,6 +77,18 @@ check("the evening starts at the room's brightness", dk(17, 23, since: 17, 23) =
 check("halfway to bedtime it's 94% of the way: the sun's step is done and the room's slow fade is left", near(dk(20, 41, since: 17, 23), 0.938, 0.01), dk(20, 41, since: 17, 23))
 check("the slide starts no higher than 33, and is at 28 fifteen minutes before sunset, as your drags were", near(RoomLight.eveningStartCeiling, 32.9, 0.2) && near(RoomLight.eveningCurve(minutesFromSunset: -15), 27.9, 0.2), (RoomLight.eveningStartCeiling, RoomLight.eveningCurve(minutesFromSunset: -15)))
 check("a sunny handover at 64 starts the slide at the ceiling, a dim one at 20 stays at 20", near(RoomLight.eveningStart(roomBrightness: 64), 32.9, 0.2) && RoomLight.eveningStart(roomBrightness: 20) == 20, (RoomLight.eveningStart(roomBrightness: 64), RoomLight.eveningStart(roomBrightness: 20)))
+// The whole handover from any room, second by second as the controller adds it up.
+func screen(_ room: Double, _ minutes: Double) -> Double {
+    let start = RoomLight.eveningStart(roomBrightness: room), m = 17 * 60 + 23 + Int(minutes)
+    let slide = RoomLight.slid(start, toward: 1, dark: RoomLight.eveningFraction(minuteOfDay: m, since: 17 * 60 + 23, schedule: night))
+    return slide + (room - start) * RoomLight.handoverLeft(minutesSinceStart: minutes)
+}
+for room in stride(from: 0.0, through: 100, by: 5) {
+    check("a room at \(Int(room)) hands over with no jump", near(screen(room, 0), room, 0.01), screen(room, 0))
+    let steps = (0..<2400).map { screen(room, Double($0) / 60) - screen(room, Double($0 + 1) / 60) }
+    check("from \(Int(room)) it only falls, never more than 1.5 at once", steps.allSatisfy { $0 >= -1e-9 && $0 <= 1.5 }, (steps.min()!, steps.max()!))
+    check("from \(Int(room)) it's on the fitted evening by sunset", near(screen(room, 30), screen(min(room, RoomLight.eveningStartCeiling), 30), 0.01), screen(room, 30))
+}
 check("it falls faster in the first hour than the last", dk(18, 23, since: 17, 23) - dk(17, 23, since: 17, 23) > dk(0, 0, since: 17, 23) - dk(23, 0, since: 17, 23), (dk(18, 23, since: 17, 23), dk(23, 0, since: 17, 23)))
 check("and at the night pair by bedtime and after", dk(0, 0, since: 17, 23) == 1 && dk(3, 0, since: 17, 23) == 1, (dk(0, 0, since: 17, 23), dk(3, 0, since: 17, 23)))
 check("a drag at 10:30 PM starts the slide over from there", dk(22, 30, since: 22, 30) == 0 && near(dk(23, 15, since: 22, 30), 0.588, 0.01) && dk(0, 0, since: 22, 30) == 1, dk(23, 15, since: 22, 30))
