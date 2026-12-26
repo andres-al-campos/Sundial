@@ -12,6 +12,10 @@ mkdir -p "$work/home/Library/Application Support/Sundial"
 cat > "$work/main.swift" <<'SWIFT'
 import Foundation
 
+// A fixed room: with the real sensor, sun moving during the 8 seconds after the drag moved the
+// brightness off 70, and the drive failed on code that was right (2026-12-26).
+enum AmbientLightSensor { static func lux() -> Double? { 100 } }
+
 final class SlowLink: DDCLink, @unchecked Sendable {
     let lock = NSLock()
     var writes: [(vcp: UInt8, value: UInt16, at: Date)] = []
@@ -70,7 +74,7 @@ Task { @MainActor in
 RunLoop.main.run()
 SWIFT
 
-sources=$(find src -name '*.swift' ! -name SundialApp.swift)
+sources=$(find src -name '*.swift' ! -name SundialApp.swift ! -name AmbientLightSensor.swift)
 # shellcheck disable=SC2086
 if ! swiftc -target arm64-apple-macos14 -o "$work/auto-drag" "$work/main.swift" $sources 2> "$work/err"; then
     echo "✗ auto-drag: the harness didn't compile. Update tests/drive/auto-drag.sh to match what changed:"
