@@ -40,14 +40,15 @@ final class AutoController {
         var evening: Bool
         var brightness: Double
         var contrast: Double
-        /// What sits above the slide and eases out (`RoomLight.handoverLeft`): what a bright room
-        /// had above the slide's start, or what a drag before sunset raised it by. Nil after any
-        /// other drag: the slide runs from what you chose.
+        /// What sits above the slide and eases out: what a bright room had above the slide's
+        /// start (gone by sunset, `RoomLight.handoverLeft`), or what a drag before sunset raised
+        /// it by (`RoomLight.nudgeLeft`). Nil after any other drag: the slide runs from what you
+        /// chose.
         var over: Double?
         var overContrast: Double?
-        /// Minutes after the handover when `over` starts to ease: 0, or when you raised it.
+        /// Minutes after the handover when you raised it; nil for the handover's own `over`.
         var overFrom: Double?
-        var start: Double { brightness + ((overFrom ?? 0) == 0 ? over ?? 0 : 0) }
+        var start: Double { brightness + (overFrom == nil ? over ?? 0 : 0) }
 
         /// Minutes since Night Shift started warming, to the second: by the minute the easing
         /// would move up to 5 points at a time.
@@ -68,7 +69,9 @@ final class AutoController {
         func values(minute now: Int, second: Int, schedule: RoomLight.WarmSchedule, night: (brightness: Double, contrast: Double)) -> (brightness: Double, contrast: Double, dark: Double) {
             var v = base(minute: now, schedule: schedule, night: night)
             if v.dark < 1, let over {
-                let left = RoomLight.handoverLeft(minutesSinceStart: Self.minutes(minute: now, second: second, schedule: schedule), from: overFrom ?? 0)
+                let t = Self.minutes(minute: now, second: second, schedule: schedule)
+                let left = overFrom.map { RoomLight.nudgeLeft(minutesSince: t - $0, points: over) }
+                    ?? RoomLight.handoverLeft(minutesSinceStart: t)
                 v.brightness = min(v.brightness + over * left, 100)
                 v.contrast = min(v.contrast + (overContrast ?? 0) * left, 100)
             }
@@ -302,7 +305,7 @@ final class AutoController {
                 let b = RoomLight.eveningStart(roomBrightness: room)
                 let c = RoomLight.contrast(brightness: b, scale: state.autoContrastScale)
                 slide = Slide(minute: schedule.from, at: now, evening: true, brightness: b, contrast: c,
-                              over: room - b, overContrast: RoomLight.contrast(brightness: room, scale: state.autoContrastScale) - c, overFrom: 0)
+                              over: room - b, overContrast: RoomLight.contrast(brightness: room, scale: state.autoContrastScale) - c)
             }
             let v = slide!.values(minute: minute, second: comps.second ?? 0, schedule: schedule,
                                   night: (state.autoNightMinimum, state.autoNightContrast))

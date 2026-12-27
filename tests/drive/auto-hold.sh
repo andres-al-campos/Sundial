@@ -42,9 +42,13 @@ MainActor.assumeIsolated {
     }
     let raised = drag(45, at: 5)
     need("a raise before sunset isn't what you chose at that moment", abs(at(raised, 5) - 45) < 0.01)
-    need("a raise before sunset hasn't eased back onto the slide by sunset", abs(at(raised, 30) - at(slide, 30)) < 0.01 && abs(at(raised, 90) - at(slide, 90)) < 0.01)
-    need("easing back jumps or rises", (5..<30).allSatisfy { at(raised, $0) >= at(raised, $0 + 1) && at(raised, $0) - at(raised, $0 + 1) < 3 })
-    need("a raise just before sunset snaps back at once", at(drag(45, at: 28), 30) > at(slide, 30) + 5)
+    func extra(_ s: AutoController.Slide, _ m: Int) -> Double { at(s, m) - at(slide, m) }
+    need("a raise doesn't hold at first", extra(raised, 7) > 0.97 * extra(raised, 5))
+    need("a raise hasn't decayed back onto the slide an hour later", abs(extra(raised, 65)) < 0.5)
+    for r in [raised, drag(95, at: 5)] {
+        need("a raise comes back up, or falls more than a point a minute above the slide", (5..<120).allSatisfy { let d = extra(r, $0) - extra(r, $0 + 1); return d >= -0.01 && d <= 1.01 })
+    }
+    need("a raise just before sunset snaps back", extra(drag(45, at: 28), 33) > 0.9 * extra(drag(45, at: 28), 28))
     let lowered = drag(10, at: 5)
     need("a lower before sunset climbs back up", at(lowered, 30) < 10 && lowered.over == nil)
     need("a raise after sunset doesn't carry on", drag(45, at: 40).over == nil && at(drag(45, at: 40), 60) > at(slide, 60))
@@ -65,4 +69,4 @@ if ! swiftc -target arm64-apple-macos14 -o "$work/auto-hold" "$work/main.swift" 
     exit 1
 fi
 CFFIXED_USER_HOME="$work/home" "$work/auto-hold"
-echo "✓ auto-hold: an evening hold is saved and a relaunched Auto starts from it, and the room log marks the launch"
+echo "✓ auto-hold: an evening hold is saved and a relaunched Auto starts from it, a raise before sunset decays back, and the room log marks the launch"
