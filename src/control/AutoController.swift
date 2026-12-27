@@ -40,10 +40,58 @@ final class AutoController {
         var evening: Bool
         var brightness: Double
         var contrast: Double
-        /// What a bright room had above the slide's start, eased out by sunset
-        /// (`RoomLight.handoverLeft`). Nil after a drag: the slide runs from what you chose.
+        /// What sits above the slide and eases out (`RoomLight.handoverLeft`): what a bright room
+        /// had above the slide's start, or what a drag before sunset raised it by. Nil after any
+        /// other drag: the slide runs from what you chose.
         var over: Double?
-        var start: Double { brightness + (over ?? 0) }
+        var overContrast: Double?
+        /// Minutes after the handover when `over` starts to ease: 0, or when you raised it.
+        var overFrom: Double?
+        var start: Double { brightness + ((overFrom ?? 0) == 0 ? over ?? 0 : 0) }
+
+        /// Minutes since Night Shift started warming, to the second: by the minute the easing
+        /// would move up to 5 points at a time.
+        static func minutes(minute: Int, second: Int, schedule: RoomLight.WarmSchedule) -> Double {
+            Double((minute - schedule.from + 24 * 60) % (24 * 60)) + Double(second) / 60
+        }
+
+        /// The slide alone, without what's easing out above it.
+        func base(minute now: Int, schedule: RoomLight.WarmSchedule, night: (brightness: Double, contrast: Double)) -> (brightness: Double, contrast: Double, dark: Double) {
+            let dark = RoomLight.eveningFraction(minuteOfDay: now, since: minute, schedule: schedule)
+            // Past bedtime the night pair is the target outright, so a drag up to it isn't
+            // pulled back to a dimmer start.
+            if dark >= 1 { return (night.brightness, night.contrast, dark) }
+            return (RoomLight.slid(brightness, toward: night.brightness, dark: dark),
+                    RoomLight.slid(contrast, toward: night.contrast, dark: dark), dark)
+        }
+
+        func values(minute now: Int, second: Int, schedule: RoomLight.WarmSchedule, night: (brightness: Double, contrast: Double)) -> (brightness: Double, contrast: Double, dark: Double) {
+            var v = base(minute: now, schedule: schedule, night: night)
+            if v.dark < 1, let over {
+                let left = RoomLight.handoverLeft(minutesSinceStart: Self.minutes(minute: now, second: second, schedule: schedule), from: overFrom ?? 0)
+                v.brightness = min(v.brightness + over * left, 100)
+                v.contrast = min(v.contrast + (overContrast ?? 0) * left, 100)
+            }
+            return v
+        }
+
+        /// The slide after a drag in the evening. Raised above the slide before sunset, it keeps
+        /// the slide and eases back onto it: carried on all evening instead, the raise had to be
+        /// undone after dark (both drags after sunset of 2026-12-19 to 25). Lowered, or after
+        /// sunset, it runs on from what you chose, so the screen never brightens by itself at dusk.
+        func dragged(brightness b: Double, contrast c: Double, at date: Date, minute now: Int, second: Int, schedule: RoomLight.WarmSchedule, night: (brightness: Double, contrast: Double)) -> Slide {
+            let t = Self.minutes(minute: now, second: second, schedule: schedule)
+            let under = base(minute: now, schedule: schedule, night: night)
+            if evening, t < RoomLight.warmBeforeSunset, b > under.brightness - 0.5,
+               b > under.brightness + 0.5 || c > under.contrast + 0.5 {
+                var s = self
+                s.over = b - under.brightness
+                s.overContrast = c - under.contrast
+                s.overFrom = t
+                return s
+            }
+            return Slide(minute: now, at: date, evening: evening, brightness: b, contrast: c)
+        }
 
         static var url: URL { AppState.supportDirectory.appendingPathComponent("auto-slide.json") }
         static func saved() -> Slide? {
@@ -185,8 +233,17 @@ final class AutoController {
     /// The slide to bedtime starts over from what was just chosen.
     private func hold(brightness: Double, contrast: Double) {
         let now = Date()
-        let comps = Calendar.autoupdatingCurrent.dateComponents([.hour, .minute], from: now)
-        slide = Slide(minute: (comps.hour ?? 0) * 60 + (comps.minute ?? 0), at: now, evening: evening, brightness: brightness, contrast: contrast)
+        let comps = Calendar.autoupdatingCurrent.dateComponents([.hour, .minute, .second], from: now)
+        let minute = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
+        if evening, let state, let slide, slide.evening {
+            let next = slide.dragged(brightness: brightness, contrast: contrast, at: now, minute: minute, second: comps.second ?? 0,
+                                     schedule: SunClock.schedule(on: now, bedtime: state.bedtime),
+                                     night: (state.autoNightMinimum, state.autoNightContrast))
+            self.slide = next
+            if next.minute != minute { return }
+        } else {
+            slide = Slide(minute: minute, at: now, evening: evening, brightness: brightness, contrast: contrast)
+        }
         dark = 0
     }
 
@@ -243,21 +300,15 @@ final class AutoController {
                 let seen = lastLit.flatMap { now.timeIntervalSince($0.at) < Self.handoverWindow ? $0.brightness : nil }
                 let room = seen ?? RoomLight.brightness(level: state.dayLevel, lux: RoomLight.duskLux)
                 let b = RoomLight.eveningStart(roomBrightness: room)
-                slide = Slide(minute: schedule.from, at: now, evening: true, brightness: b, contrast: RoomLight.contrast(brightness: b, scale: state.autoContrastScale), over: room - b)
+                let c = RoomLight.contrast(brightness: b, scale: state.autoContrastScale)
+                slide = Slide(minute: schedule.from, at: now, evening: true, brightness: b, contrast: c,
+                              over: room - b, overContrast: RoomLight.contrast(brightness: room, scale: state.autoContrastScale) - c, overFrom: 0)
             }
-            let s = slide!
-            dark = RoomLight.eveningFraction(minuteOfDay: minute, since: s.minute, schedule: schedule)
-            // Past bedtime the night pair is the target outright, so a drag up to
-            // it isn't pulled back to a dimmer start.
-            target.brightness = dark >= 1 ? state.autoNightMinimum : RoomLight.slid(s.brightness, toward: state.autoNightMinimum, dark: dark)
-            target.contrast = dark >= 1 ? state.autoNightContrast : RoomLight.slid(s.contrast, toward: state.autoNightContrast, dark: dark)
-            if dark < 1, let over = s.over, over > 0 {
-                // To the second: by the minute it would move up to 5 points at a time.
-                let since = Double((minute - schedule.from + 24 * 60) % (24 * 60)) + Double(comps.second ?? 0) / 60
-                let left = RoomLight.handoverLeft(minutesSinceStart: since)
-                target.brightness += over * left
-                target.contrast += (RoomLight.contrast(brightness: s.brightness + over, scale: state.autoContrastScale) - s.contrast) * left
-            }
+            let v = slide!.values(minute: minute, second: comps.second ?? 0, schedule: schedule,
+                                  night: (state.autoNightMinimum, state.autoNightContrast))
+            dark = v.dark
+            target.brightness = v.brightness
+            target.contrast = v.contrast
         } else {
             dark = 0
             if lux > RoomLight.floorLux { slide = nil }

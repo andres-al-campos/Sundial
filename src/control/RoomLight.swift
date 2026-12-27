@@ -140,9 +140,12 @@ enum RoomLight {
     /// fast first. Dropping it at once took the screen from 82 to 33 in a minute while the room
     /// still read 514 lux (2026-12-24). Against the 24 brightnesses you set in that half hour on
     /// bright evenings, this misses by 6.6 on average, a straight line by 7.4 and the drop by 10.0.
-    static func handoverLeft(minutesSinceStart m: Double) -> Double {
-        pow(1 - min(max(m / warmBeforeSunset, 0), 1), 2)
+    static func handoverLeft(minutesSinceStart m: Double, from: Double = 0) -> Double {
+        let end = max(warmBeforeSunset, from + shortestEaseBack)
+        return pow(1 - min(max((m - from) / (end - from), 0), 1), 2)
     }
+    /// A raise just before sunset still takes this long to ease back, not the minute or two left.
+    static let shortestEaseBack = 15.0
 
     /// A value `dark` of the way to its night value, never up to it when it's
     /// already lower.

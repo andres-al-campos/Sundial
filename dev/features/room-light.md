@@ -1,6 +1,6 @@
 # Room Light
 
-Updated 2026-12-26 13:50, at 1.2.0.
+Updated 2026-12-26 22:30, at 1.2.0.
 
 Sundial reads the room's light with the MacBook's ambient light sensor and
 sets the monitor from it before sunset and from the clock after. It's the main mode and needs no
@@ -47,7 +47,8 @@ presets; Schedule (the presets) is the other. The code calls it Auto
   bedtime, and stay there until Night Shift turns off. If Sundial didn't see
   the handover, it starts from your level at 38 lux, the median there over the
   first week. Contrast at night is its own number, not a multiple, so brightness
-  0 can still have some. A drag before bedtime holds what you chose and the
+  0 can still have some. A raise before sunset eases back onto the evening by sunset (over at
+  least 15 minutes). Any other drag before bedtime holds what you chose and the
   slide runs on from it for the rest of the evening, across a wake and a relaunch
   too (it's kept in `auto-slide.json`); it saves nothing. A drag after bedtime sets the night pair. A drag before sunset at
   0 lux holds until the room is lit or the Mac wakes.
@@ -106,7 +107,9 @@ By hand only: how the easing feels, the popup's look, wake, and the lid-closed
 row.
 
 `./build.sh drive auto-hold` (~5s): saves an evening hold and checks a new AutoController, as after
-an install or login, starts from it, and that a cleared one stays cleared. Last driven: 2026-11-09,
+an install or login, starts from it, that a cleared one stays cleared, and that a raise before
+sunset eases back while a lower or a later drag carries on. Last driven 2026-12-26: passed;
+failed with the easing back switched off. Last driven: 2026-11-09,
 passed; failed with the slide starting empty, and with a start row short of fields.
 
 `./build.sh drive time-field` (~6s): the arrows on the time field, which Bedtime uses.
@@ -302,3 +305,6 @@ real reply from the M27Q.
   its start at once. The level was right but the drop showed: 82 to 33 in a minute with the room at
   514 lux (2026-12-24), and 6 of that week's 9 evening drags came in the 20 to 50 minutes before
   sunset. Applies *Just right for the room*.
+- 2026-12-26 22:30, 1.2.0. A raise before sunset eases back onto the evening instead of carrying on all night. Both drags after
+  sunset of 2026-12-19 to 25 were undoing an earlier raise. A lower carries on as before, so the screen
+  never brightens by itself at dusk. Applies *Just right for the room*.

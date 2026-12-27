@@ -30,6 +30,24 @@ MainActor.assumeIsolated {
         print("✗ auto-hold: the room log after a launch is \(log.map { $0.joined(separator: ",") }); it should be the header with slide_from and event at the end, then a start row with a field for every column. See AutoController.logEvent.")
         exit(1)
     }
+    // A raise before sunset eases back onto the slide; a lower or a later drag carries on.
+    let sch = RoomLight.fittedSchedule, night = (brightness: 0.0, contrast: 0.0), from = sch.from
+    let slide = AutoController.Slide(minute: from, at: Date(), evening: true, brightness: 30, contrast: 48)
+    func drag(_ b: Double, at m: Int) -> AutoController.Slide {
+        slide.dragged(brightness: b, contrast: b * 1.6, at: Date(), minute: from + m, second: 0, schedule: sch, night: night)
+    }
+    func at(_ s: AutoController.Slide, _ m: Int) -> Double { s.values(minute: from + m, second: 0, schedule: sch, night: night).brightness }
+    func need(_ what: String, _ ok: Bool) {
+        if !ok { print("✗ auto-hold: \(what). See AutoController.Slide.dragged and values."); exit(1) }
+    }
+    let raised = drag(45, at: 5)
+    need("a raise before sunset isn't what you chose at that moment", abs(at(raised, 5) - 45) < 0.01)
+    need("a raise before sunset hasn't eased back onto the slide by sunset", abs(at(raised, 30) - at(slide, 30)) < 0.01 && abs(at(raised, 90) - at(slide, 90)) < 0.01)
+    need("easing back jumps or rises", (5..<30).allSatisfy { at(raised, $0) >= at(raised, $0 + 1) && at(raised, $0) - at(raised, $0 + 1) < 3 })
+    need("a raise just before sunset snaps back at once", at(drag(45, at: 28), 30) > at(slide, 30) + 5)
+    let lowered = drag(10, at: 5)
+    need("a lower before sunset climbs back up", at(lowered, 30) < 10 && lowered.over == nil)
+    need("a raise after sunset doesn't carry on", drag(45, at: 40).over == nil && at(drag(45, at: 40), 60) > at(slide, 60))
     AutoController.Slide.save(nil)
     guard AutoController().heldSlide == nil else {
         print("✗ auto-hold: a cleared slide came back after a relaunch. Slide.save(nil) should remove auto-slide.json.")
