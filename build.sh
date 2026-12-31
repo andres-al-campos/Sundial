@@ -158,6 +158,11 @@ OUT_DIR="build"
 mkdir -p "$OUT_DIR"
 rm -rf "$OUT_DIR/$APP_NAME.app"
 cp -R "$APP_PATH" "$OUT_DIR/"
+# xcodebuild registers the app at this temporary path, and the record outlives the folder.
+# macOS could then look for the app's icon in a copy that's gone. By its real path: mktemp
+# gives /var/…, macOS records /private/var/…, and -u matches the text.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+"$LSREGISTER" -u "$(cd "$DERIVED_DATA" && pwd -P)${APP_PATH#"$DERIVED_DATA"}" 2>/dev/null || true
 echo "✓ Built: $OUT_DIR/$APP_NAME.app"
 
 # 4. Optional install + relaunch
